@@ -36,7 +36,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .ig-back { color: var(--fg); text-decoration: none; font-size: 2rem; line-height: 1; padding-right: 0.25rem; }
 .ig-logo { font-family: "Gaegu", cursive; font-size: 1.9rem; font-weight: 700; flex: 1; }
-.ig-month { font-size: 0.8rem; color: var(--muted); }
+.ig-login-btn {
+  padding: 0.35rem 0.85rem; border-radius: 8px;
+  background: #0095f6; color: #fff; font-size: 0.82rem; font-weight: 600;
+}
+.ig-login-btn.is-me { background: none; color: var(--fg); padding-right: 0; cursor: default; }
 
 /* 스토리 */
 .ig-stories {
@@ -137,10 +141,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .ig-heart-pop {
   position: absolute; inset: 0;
   display: grid; place-items: center;
-  font-size: 6rem; color: #fff;
-  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.3));
   opacity: 0; pointer-events: none;
 }
+.ig-heart-pop svg { width: 96px; height: 96px; fill: #fff; }
 .ig-heart-pop.pop { animation: pop 0.9s ease-out; }
 @keyframes pop {
   0% { opacity: 0; transform: scale(0.3); }
@@ -157,8 +161,13 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   padding: 0.5rem 0.75rem;
   min-height: 46px;
 }
-.ig-like, .ig-share { font-size: 1.6rem; line-height: 1; }
-.ig-like.on { color: var(--like); animation: bump 0.3s; }
+.ig-icon { display: grid; place-items: center; width: 34px; height: 34px; margin: -5px; }
+.ig-icon svg {
+  width: 24px; height: 24px;
+  fill: none; stroke: currentColor; stroke-width: 1.9;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.ig-like.on svg { fill: var(--like); stroke: var(--like); animation: bump 0.3s; }
 @keyframes bump { 50% { transform: scale(1.25); } }
 .ig-dots {
   position: absolute; left: 50%; transform: translateX(-50%);
@@ -173,7 +182,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 [data-theme="dark"] .ig-pickbar { color: #f7c948; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ig-heart-pop.pop, .ig-like.on { animation: none; }
+  .ig-heart-pop.pop, .ig-like.on svg { animation: none; }
 }
 
 /* 구절 고르기 */
@@ -188,7 +197,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .ig-pickbar { color: #8a5a00; font-weight: 600; }
 .ig-pickbar[hidden] { display: none; }
 .ig-comment-link { color: var(--muted); }
-.ig-comment-btn { font-size: 1.4rem; line-height: 1; }
 
 /* 댓글 시트 */
 .ig-sheet-overlay {
@@ -216,7 +224,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .ig-sheet-head strong { display: block; font-size: 0.95rem; }
 .ig-sheet-head span { font-size: 0.75rem; color: var(--muted); }
-#sheetClose { position: absolute; right: 0.75rem; top: 0.3rem; font-size: 1.1rem; padding: 0.25rem; }
+.ig-sheet-close { position: absolute; right: 0.75rem; top: 0.3rem; font-size: 1.1rem; padding: 0.25rem; }
 .ig-comments { flex: 1; overflow-y: auto; list-style: none; padding: 0.75rem; overscroll-behavior: contain; }
 .ig-comment { display: flex; gap: 0.6rem; padding: 0.5rem 0; }
 .ig-comment-avatar {
@@ -256,3 +264,19 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .ig-login-hint a { color: #0095f6; font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) { .ig-sheet { animation: none; } }
+
+/* 로그인 시트 */
+.ig-sheet-short { height: auto; }
+.ig-login-form { display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem 1.25rem 1.5rem; }
+.ig-login-form input {
+  padding: 0.75rem 0.9rem; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--card); color: var(--fg); font-size: 16px;
+}
+.ig-login-form button {
+  padding: 0.75rem; border-radius: 10px;
+  background: #0095f6; color: #fff; font-weight: 700;
+}
+.ig-login-form button:disabled { opacity: 0.5; }
+.ig-login-form a { text-align: center; font-size: 0.85rem; color: var(--muted); }
+.ig-login-error { min-height: 1.1em; font-size: 0.82rem; color: #d93025; }
+.ig-login-hint button { color: #0095f6; font-weight: 600; }

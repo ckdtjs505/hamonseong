@@ -14,7 +14,7 @@
   <header class="ig-top">
     <a class="ig-back" href="./" aria-label="성경 읽기로 돌아가기">‹</a>
     <h1 class="ig-logo">함온성</h1>
-    <span class="ig-month">12월 묵상</span>
+    <button id="loginOpen" class="ig-login-btn" type="button">로그인</button>
   </header>
 
   <nav class="ig-stories" id="stories" aria-label="날짜 선택"></nav>
@@ -27,7 +27,7 @@
       <div class="ig-sheet-head">
         <strong id="sheetTitle">댓글</strong>
         <span id="sheetRef"></span>
-        <button id="sheetClose" type="button" aria-label="닫기">✕</button>
+        <button id="sheetClose" type="button" class="ig-sheet-close" aria-label="닫기">✕</button>
       </div>
       <ul id="commentList" class="ig-comments"></ul>
       <form id="commentForm" class="ig-comment-form">
@@ -37,7 +37,25 @@
           <button type="submit">게시</button>
         </div>
       </form>
-      <p id="loginHint" class="ig-login-hint" hidden>로그인하면 친구들 댓글을 보고 쓸 수 있어요 · <a href="./">로그인하러 가기</a></p>
+      <p id="loginHint" class="ig-login-hint" hidden>로그인하면 친구들 댓글을 보고 쓸 수 있어요 · <button type="button" data-login>로그인하기</button></p>
+    </div>
+  </div>
+
+  <!-- 로그인 시트 -->
+  <div id="loginSheet" class="ig-sheet-overlay" style="display: none;">
+    <div class="modal-card ig-sheet ig-sheet-short" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+      <div class="ig-sheet-head">
+        <strong id="loginTitle">로그인</strong>
+        <span>함온성 아이디로 로그인해요</span>
+        <button type="button" class="ig-sheet-close" aria-label="닫기">✕</button>
+      </div>
+      <form id="loginForm" class="ig-login-form">
+        <input id="loginUsername" autocomplete="username" placeholder="아이디" aria-label="아이디" required>
+        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호" required>
+        <p id="loginError" class="ig-login-error" role="alert"></p>
+        <button type="submit">로그인</button>
+        <a href="./">아직 계정이 없나요? 회원가입</a>
+      </form>
     </div>
   </div>
 

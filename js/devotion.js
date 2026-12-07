@@ -37,6 +37,28 @@ const PLAN = [
   ['2026-12-31', 3, 60, 5, [[1, 11]], '양 무리를 치라'],
 ].map(([date, week, book, ch, ranges, title]) => ({ date, week, book, ch, ranges, title }));
 
+// 같은 굵기의 선 아이콘 (좋아요는 채우기로 켜짐 표시)
+const ICONS = {
+  heart: 'M12 20.3s-7.8-4.7-7.8-10.4A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.8 2.7c0 5.7-7.8 10.4-7.8 10.4z',
+  comment: 'M20.6 11.6a8.6 8.6 0 0 1-12.5 7.6l-4.6 1.3 1.3-4.4a8.6 8.6 0 1 1 15.8-4.5z',
+  share: 'M21.5 2.5 2.8 9.8l7.4 3.2 3.2 7.5zM10.2 13 21.5 2.5',
+};
+const icon = (name) => {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', ICONS[name]);
+  svg.append(path);
+  return svg;
+};
+const iconBtn = (cls, name, label) => {
+  const b = el('button', `ig-icon ${cls}`);
+  b.setAttribute('aria-label', label);
+  b.append(icon(name));
+  return b;
+};
+
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const VERSION = localStorage.getItem('bible_version') || 'woori';
 const READ_KEY = 'devotion_read';
@@ -141,7 +163,8 @@ function renderPost(p) {
   const frame = el('div', 'ig-frame');
   const track = el('div', 'ig-track');
   const counter = el('span', 'ig-counter');
-  const heartPop = el('span', 'ig-heart-pop', '♥');
+  const heartPop = el('span', 'ig-heart-pop');
+  heartPop.append(icon('heart'));
   frame.append(track, counter, heartPop);
 
   // 표지 카드
@@ -151,18 +174,15 @@ function renderPost(p) {
 
   const dots = el('div', 'ig-dots');
   const actions = el('div', 'ig-actions');
-  const likeBtn = el('button', 'ig-like', likeSet.has(p.date) ? '♥' : '♡');
-  likeBtn.setAttribute('aria-label', '좋아요');
+  const likeBtn = iconBtn('ig-like', 'heart', '좋아요');
   likeBtn.classList.toggle('on', likeSet.has(p.date));
   actions.append(likeBtn);
   if (navigator.share) {
-    const shareBtn = el('button', 'ig-share', '➤');
-    shareBtn.setAttribute('aria-label', '친구에게 공유');
+    const shareBtn = iconBtn('ig-share', 'share', '친구에게 공유');
     shareBtn.addEventListener('click', () => navigator.share({ title: p.title, text: `오늘의 말씀 · ${refText(p)} ${p.title}`, url: location.href }).catch(() => {}));
     actions.append(shareBtn);
   }
-  const commentBtn = el('button', 'ig-comment-btn', '💬');
-  commentBtn.setAttribute('aria-label', '댓글');
+  const commentBtn = iconBtn('ig-comment-btn', 'comment', '댓글');
   commentBtn.addEventListener('click', () => openComments(p));
   actions.insertBefore(commentBtn, actions.children[1] || null);
   actions.append(dots);
@@ -204,7 +224,6 @@ function renderPost(p) {
   const setLike = (on) => {
     on ? likeSet.add(p.date) : likeSet.delete(p.date);
     save(LIKE_KEY, likeSet);
-    likeBtn.textContent = on ? '♥' : '♡';
     likeBtn.classList.toggle('on', on);
   };
   likeBtn.addEventListener('click', () => setLike(!likeSet.has(p.date)));
@@ -243,7 +262,7 @@ function renderPost(p) {
         track.append(card);
       });
       const end = el('section', `ig-card ig-cover ig-end w${p.week}`);
-      end.append(el('span', 'ig-cover-ref', '오늘의 질문'), el('h2', 'ig-cover-title', '오늘 말씀에서\n마음에 남은 한 구절은?'), el('span', 'ig-cover-hint', '말씀을 톡 누르면 📌 골라져요 · 여기를 두 번 톡톡 → ♥'));
+      end.append(el('span', 'ig-cover-ref', '오늘의 질문'), el('h2', 'ig-cover-title', '오늘 말씀에서\n마음에 남은 한 구절은?'), el('span', 'ig-cover-hint', '말씀을 톡 누르면 📌 골라져요 · 여기를 두 번 톡톡 → 좋아요'));
       track.append(end);
     } catch {
       const err = el('section', 'ig-card ig-verse', '말씀을 불러오지 못했어요. 잠시 후 다시 열어 주세요.');
@@ -353,10 +372,67 @@ async function deleteComment(id) {
   loadComments();
 }
 
+// ── 로그인 ──────────────────────────────────────────────────
+
+function renderMe() {
+  const btn = $('loginOpen');
+  btn.textContent = me ? `${me.name} 님` : '로그인';
+  btn.classList.toggle('is-me', !!me);
+}
+
+function openLogin() {
+  $('loginError').textContent = '';
+  $('loginSheet').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  $('loginUsername').focus();
+}
+
+function closeLogin() {
+  $('loginSheet').style.display = 'none';
+  if ($('commentSheet').style.display !== 'flex') document.body.style.overflow = '';
+}
+
+function setupLogin() {
+  $('loginOpen').addEventListener('click', () => (me ? null : openLogin()));
+  document.querySelectorAll('[data-login]').forEach((b) => b.addEventListener('click', openLogin));
+  $('loginSheet').querySelector('.ig-sheet-close').addEventListener('click', closeLogin);
+  $('loginSheet').addEventListener('click', (e) => { if (e.target.id === 'loginSheet') closeLogin(); });
+
+  $('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.submitter || $('loginForm').querySelector('button[type="submit"]');
+    btn.disabled = true;
+    $('loginError').textContent = '';
+    try {
+      const j = await fetch(`${API_BASE_URL}api/auth/login.php`, {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: $('loginUsername').value.trim(), password: $('loginPassword').value }),
+      }).then((r) => r.json());
+      if (j.status !== 'success') throw new Error(j.message || '로그인에 실패했어요.');
+      if (j.token) localStorage.setItem('api_token', j.token); // 메인 페이지와 같은 방식 (카카오 인앱 쿠키 유실 대비)
+      me = j.user;
+      $('loginForm').reset();
+      renderMe();
+      closeLogin();
+      if (sheetPlan && $('commentSheet').style.display === 'flex') openComments(sheetPlan);
+    } catch (err) {
+      $('loginError').textContent = err.message || '로그인 중 오류가 났어요.';
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
 function setupComments() {
+  setupLogin();
   $('sheetClose').addEventListener('click', closeComments);
   $('commentSheet').addEventListener('click', (e) => { if (e.target.id === 'commentSheet') closeComments(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeComments(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if ($('loginSheet').style.display === 'flex') closeLogin();
+    else closeComments();
+  });
 
   $('commentForm').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -384,7 +460,7 @@ function setupComments() {
   });
 
   fetch(`${API_BASE_URL}api/auth/check_session.php`, { credentials: 'include' })
-    .then((r) => r.json()).then((j) => { me = j.isLoggedIn ? j.user : null; }).catch(() => {});
+    .then((r) => r.json()).then((j) => { me = j.isLoggedIn ? j.user : null; renderMe(); }).catch(() => {});
   fetch(`${COMMENT_API}?counts=1`, { credentials: 'include' })
     .then((r) => r.json())
     .then((j) => {
