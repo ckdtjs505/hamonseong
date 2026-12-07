@@ -92,10 +92,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   overflow-y: auto;
 }
 .ig-cover { color: #fff; text-align: center; align-items: center; gap: 1rem; }
-.ig-cover.w0 { background: linear-gradient(160deg, #56ab2f, #1d6b45); }
-.ig-cover.w1 { background: linear-gradient(160deg, #4facfe, #5b3fd1); }
-.ig-cover.w2 { background: linear-gradient(160deg, #f7971e, #d62976); }
-.ig-cover.w3 { background: linear-gradient(160deg, #ff6a88, #8e2de2); }
+.ig-cover.w0 { background: linear-gradient(160deg, #2f7d1c, #1d6b45); }
+.ig-cover.w1 { background: linear-gradient(160deg, #2468c4, #5b3fd1); }
+.ig-cover.w2 { background: linear-gradient(160deg, #c2410c, #b5175c); }
+.ig-cover.w3 { background: linear-gradient(160deg, #c9304f, #8e2de2); }
 .ig-end { filter: saturate(0.85) brightness(0.92); }
 .ig-cover-ref {
   font-size: 0.85rem; font-weight: 600;
@@ -107,7 +107,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   font-size: 2.4rem; line-height: 1.2;
   white-space: pre-line; word-break: keep-all;
 }
-.ig-cover-hint { font-size: 0.8rem; opacity: 0.85; }
+.ig-cover-hint { font-size: 0.8rem; }
 .ig-verse p {
   font-size: 1.08rem; line-height: 1.85;
   word-break: keep-all;
@@ -158,6 +158,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .ig-caption { padding: 0 0.75rem; font-size: 0.9rem; line-height: 1.5; }
 .ig-tags { display: block; padding: 0.25rem 0.75rem 0; font-size: 0.85rem; color: #00376b; }
 [data-theme="dark"] .ig-tags { color: #e0f1ff; }
+[data-theme="dark"] .ig-pickbar { color: #f7c948; }
 
 @media (prefers-reduced-motion: reduce) {
   .ig-heart-pop.pop, .ig-like.on { animation: none; }
@@ -172,7 +173,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   display: block; width: 100%; text-align: left;
   padding: 0.35rem 0.75rem 0; font-size: 0.85rem;
 }
-.ig-pickbar { color: #b8860b; font-weight: 600; }
+.ig-pickbar { color: #8a5a00; font-weight: 600; }
 .ig-pickbar[hidden] { display: none; }
 .ig-comment-link { color: var(--muted); }
 .ig-comment-btn { font-size: 1.4rem; line-height: 1; }
