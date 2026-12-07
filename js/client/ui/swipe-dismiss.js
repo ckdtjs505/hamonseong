@@ -107,6 +107,7 @@
       { id: 'authModal', closeFn: () => { if (typeof closeAuthModal === 'function') closeAuthModal(); } },
       { id: 'completionModal', closeFn: () => { if (typeof closeCompletionModal === 'function') closeCompletionModal(); } },
       { id: 'prayerHistoryModal', closeFn: () => { if (typeof closePrayerHistoryModal === 'function') closePrayerHistoryModal(); } },
+      { id: 'commentSheet', closeFn: () => { if (typeof closeComments === 'function') closeComments(); } },
     ];
 
     modals.forEach(({ id, closeFn }) => {

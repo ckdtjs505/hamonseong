@@ -21,7 +21,29 @@
 
   <main class="ig-feed" id="feed"></main>
 
+  <!-- 댓글 시트 -->
+  <div id="commentSheet" class="ig-sheet-overlay" style="display: none;">
+    <div class="modal-card ig-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="ig-sheet-head">
+        <strong id="sheetTitle">댓글</strong>
+        <span id="sheetRef"></span>
+        <button id="sheetClose" type="button" aria-label="닫기">✕</button>
+      </div>
+      <ul id="commentList" class="ig-comments"></ul>
+      <form id="commentForm" class="ig-comment-form">
+        <div id="pickChip" class="ig-pick-chip" hidden></div>
+        <div class="ig-input-row">
+          <input id="commentInput" maxlength="300" autocomplete="off" placeholder="오늘 마음에 남은 말씀을 나눠 주세요" aria-label="댓글 입력">
+          <button type="submit">게시</button>
+        </div>
+      </form>
+      <p id="loginHint" class="ig-login-hint" hidden>로그인하면 친구들 댓글을 보고 쓸 수 있어요 · <a href="./">로그인하러 가기</a></p>
+    </div>
+  </div>
+
   <script src="js/core/constants.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/client/ui/swipe-dismiss.js"></script>
   <script src="js/devotion.js"></script>
 </body>
 </html>

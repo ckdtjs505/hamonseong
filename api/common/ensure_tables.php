@@ -63,3 +63,29 @@ function ensureUsersTable(PDO $pdo): void
 
     $created = true;
 }
+
+/**
+ * devotion_comments 테이블을 생성합니다 (존재하지 않는 경우).
+ * 12월 말씀 묵상(devotion.html) 날짜별 댓글
+ */
+function ensureDevotionCommentsTable(PDO $pdo): void
+{
+    static $created = false;
+    if ($created) return;
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS `devotion_comments` (
+            `id` INT AUTO_INCREMENT PRIMARY KEY,
+            `date` DATE NOT NULL,
+            `user_id` INT NOT NULL,
+            `name` VARCHAR(50) NOT NULL,
+            `verse_ref` VARCHAR(50) NULL,
+            `verse_text` TEXT NULL,
+            `content` TEXT NOT NULL,
+            `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+            INDEX `idx_date` (`date`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    ");
+
+    $created = true;
+}

@@ -43,7 +43,12 @@ const READ_KEY = 'devotion_read';
 const LIKE_KEY = 'devotion_liked';
 const readSet = new Set(JSON.parse(localStorage.getItem(READ_KEY) || '[]'));
 const likeSet = new Set(JSON.parse(localStorage.getItem(LIKE_KEY) || '[]'));
+const PICK_KEY = 'devotion_pick';
+const picks = JSON.parse(localStorage.getItem(PICK_KEY) || '{}'); // { 날짜: { ref, text } }
 const chapterCache = {};
+let me = null; // 로그인한 사용자 (check_session)
+let commentCounts = {};
+let sheetPlan = null; // 댓글 시트가 열린 날의 계획
 
 if (localStorage.getItem('bible_theme') === 'dark') document.documentElement.dataset.theme = 'dark';
 
@@ -138,7 +143,7 @@ function renderPost(p) {
 
   // 표지 카드
   const cover = el('section', `ig-card ig-cover w${p.week}`);
-  cover.append(el('span', 'ig-cover-ref', refText(p)), el('h2', 'ig-cover-title', p.title), el('span', 'ig-cover-hint', '옆으로 넘겨서 읽어요 →'));
+  cover.append(el('span', 'ig-cover-ref', refText(p)), el('h2', 'ig-cover-title', p.title), el('span', 'ig-cover-hint', '옆으로 넘겨서 읽고, 마음에 남는 구절을 톡! →'));
   track.append(cover);
 
   const dots = el('div', 'ig-dots');
@@ -153,13 +158,45 @@ function renderPost(p) {
     shareBtn.addEventListener('click', () => navigator.share({ title: p.title, text: `오늘의 말씀 · ${refText(p)} ${p.title}`, url: location.href }).catch(() => {}));
     actions.append(shareBtn);
   }
+  const commentBtn = el('button', 'ig-comment-btn', '💬');
+  commentBtn.setAttribute('aria-label', '댓글');
+  commentBtn.addEventListener('click', () => openComments(p));
+  actions.insertBefore(commentBtn, actions.children[1] || null);
   actions.append(dots);
 
   const caption = el('p', 'ig-caption');
-  caption.append(el('strong', null, p.title + ' '), document.createTextNode(`${refText(p)} 말씀을 천천히 읽고, 마음에 남는 한 구절을 골라 보세요.`));
+  caption.append(el('strong', null, p.title + ' '), document.createTextNode(`${refText(p)} 말씀을 천천히 읽고, 마음에 남는 한 구절을 톡 눌러 골라 보세요.`));
   const tag = el('span', 'ig-tags', `#${BIBLE_BOOKS[p.book]} #${w.theme.replace(/\s/g, '')} #함온성`);
 
-  post.append(head, frame, actions, caption, tag);
+  // 고른 구절 표시 줄 → 누르면 그 구절을 붙여 댓글 쓰기
+  const pickBar = el('button', 'ig-pickbar');
+  pickBar.addEventListener('click', () => openComments(p));
+  const renderPickBar = () => {
+    const pick = picks[p.date];
+    pickBar.hidden = !pick;
+    if (pick) pickBar.textContent = `📌 ${pick.ref} 골랐어요 · 친구들과 나누기 ›`;
+  };
+  renderPickBar();
+
+  const commentLink = el('button', 'ig-comment-link');
+  commentLink.dataset.date = p.date;
+  commentLink.addEventListener('click', () => openComments(p));
+  renderCommentLink(commentLink);
+
+  post.append(head, frame, actions, caption, tag, pickBar, commentLink);
+
+  const togglePick = (line, v) => {
+    const ref = `${BIBLE_BOOKS[p.book]} ${p.ch}:${v.verse}`;
+    const same = picks[p.date]?.ref === ref;
+    track.querySelectorAll('.picked').forEach((n) => n.classList.remove('picked'));
+    if (same) delete picks[p.date];
+    else {
+      picks[p.date] = { ref, text: v.content };
+      line.classList.add('picked');
+    }
+    localStorage.setItem(PICK_KEY, JSON.stringify(picks));
+    renderPickBar();
+  };
 
   const setLike = (on) => {
     on ? likeSet.add(p.date) : likeSet.delete(p.date);
@@ -168,7 +205,8 @@ function renderPost(p) {
     likeBtn.classList.toggle('on', on);
   };
   likeBtn.addEventListener('click', () => setLike(!likeSet.has(p.date)));
-  frame.addEventListener('dblclick', () => {
+  frame.addEventListener('dblclick', (e) => {
+    if (e.target.closest('.ig-verse')) return; // 말씀 카드는 톡 = 구절 고르기
     setLike(true);
     heartPop.classList.remove('pop');
     void heartPop.offsetWidth; // 애니메이션 다시 시작
@@ -192,12 +230,17 @@ function renderPost(p) {
         group.forEach((v) => {
           const line = el('p');
           line.append(el('sup', null, v.verse), document.createTextNode(' ' + v.content));
+          line.tabIndex = 0;
+          line.setAttribute('role', 'button');
+          if (picks[p.date]?.ref === `${BIBLE_BOOKS[p.book]} ${p.ch}:${v.verse}`) line.classList.add('picked');
+          line.addEventListener('click', () => togglePick(line, v));
+          line.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePick(line, v); } });
           card.append(line);
         });
         track.append(card);
       });
       const end = el('section', `ig-card ig-cover ig-end w${p.week}`);
-      end.append(el('span', 'ig-cover-ref', '오늘의 질문'), el('h2', 'ig-cover-title', '오늘 말씀에서\n마음에 남은 한 구절은?'), el('span', 'ig-cover-hint', '두 번 톡톡 → ♥'));
+      end.append(el('span', 'ig-cover-ref', '오늘의 질문'), el('h2', 'ig-cover-title', '오늘 말씀에서\n마음에 남은 한 구절은?'), el('span', 'ig-cover-hint', '말씀을 톡 누르면 📌 골라져요 · 여기를 두 번 톡톡 → ♥'));
       track.append(end);
     } catch {
       const err = el('section', 'ig-card ig-verse', '말씀을 불러오지 못했어요. 잠시 후 다시 열어 주세요.');
@@ -209,9 +252,148 @@ function renderPost(p) {
   return post;
 }
 
+// ── 댓글 ────────────────────────────────────────────────────
+
+const COMMENT_API = `${API_BASE_URL}api/devotion/comments.php`;
+const $ = (id) => document.getElementById(id);
+
+function renderCommentLink(link) {
+  const n = commentCounts[link.dataset.date] || 0;
+  link.textContent = n ? `댓글 ${n}개 모두 보기` : '첫 댓글을 남겨 보세요';
+}
+
+function timeAgo(s) {
+  const sec = (Date.now() - new Date(s.replace(' ', 'T'))) / 1000;
+  if (sec < 60) return '방금';
+  if (sec < 3600) return `${Math.floor(sec / 60)}분 전`;
+  if (sec < 86400) return `${Math.floor(sec / 3600)}시간 전`;
+  return `${Math.floor(sec / 86400)}일 전`;
+}
+
+function renderPickChip() {
+  const chip = $('pickChip');
+  const pick = picks[sheetPlan.date];
+  chip.hidden = !pick;
+  chip.textContent = '';
+  if (!pick) return;
+  const x = el('button', null, '✕');
+  x.type = 'button';
+  x.setAttribute('aria-label', '구절 빼기');
+  x.addEventListener('click', () => { chip.hidden = true; chip.dataset.off = '1'; });
+  chip.dataset.off = '';
+  chip.append(el('span', null, `📌 ${pick.ref}  `), el('em', null, pick.text), x);
+}
+
+async function loadComments() {
+  const list = $('commentList');
+  list.textContent = '';
+  if (!me) return;
+  list.append(el('li', 'ig-comment-empty', '불러오는 중…'));
+  try {
+    const j = await fetch(`${COMMENT_API}?date=${sheetPlan.date}`, { credentials: 'include' }).then((r) => r.json());
+    if (j.status !== 'success') throw new Error(j.message);
+    list.textContent = '';
+    if (!j.data.length) list.append(el('li', 'ig-comment-empty', '아직 댓글이 없어요. 첫 번째로 나눠 볼까요? 🙌'));
+    j.data.forEach((c) => {
+      const li = el('li', 'ig-comment');
+      const body = el('div', 'ig-comment-body');
+      const line = el('p');
+      line.append(el('strong', null, c.name + ' '), document.createTextNode(c.content));
+      body.append(line);
+      if (c.verse_ref) {
+        const q = el('blockquote', 'ig-comment-verse');
+        q.append(el('b', null, `📌 ${c.verse_ref} `), document.createTextNode(c.verse_text || ''));
+        body.append(q);
+      }
+      const meta = el('span', 'ig-comment-meta', timeAgo(c.created_at));
+      if (c.canDelete) {
+        const del = el('button', 'ig-comment-del', '삭제');
+        del.addEventListener('click', () => deleteComment(c.id));
+        meta.append(del);
+      }
+      body.append(meta);
+      li.append(el('span', 'ig-comment-avatar', (c.name || '?').slice(-2)), body);
+      list.append(li);
+    });
+    commentCounts[sheetPlan.date] = j.data.length;
+    document.querySelectorAll(`.ig-comment-link[data-date="${sheetPlan.date}"]`).forEach(renderCommentLink);
+  } catch (err) {
+    list.textContent = '';
+    list.append(el('li', 'ig-comment-empty', err.message || '댓글을 불러오지 못했어요.'));
+  }
+}
+
+function openComments(p) {
+  sheetPlan = p;
+  $('sheetRef').textContent = `${dateLabel(p.date).long} · ${refText(p)}`;
+  $('commentForm').hidden = !me;
+  $('loginHint').hidden = !!me;
+  renderPickChip();
+  $('commentSheet').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  loadComments();
+}
+
+function closeComments() {
+  $('commentSheet').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+async function deleteComment(id) {
+  if (!confirm('이 댓글을 지울까요?')) return;
+  const j = await fetch(COMMENT_API, {
+    method: 'POST', credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'delete', id }),
+  }).then((r) => r.json()).catch(() => ({}));
+  if (j.status !== 'success') alert(j.message || '지우지 못했어요.');
+  loadComments();
+}
+
+function setupComments() {
+  $('sheetClose').addEventListener('click', closeComments);
+  $('commentSheet').addEventListener('click', (e) => { if (e.target.id === 'commentSheet') closeComments(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeComments(); });
+
+  $('commentForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = $('commentInput');
+    const content = input.value.trim();
+    if (!content) return input.focus();
+    const btn = e.submitter || $('commentForm').querySelector('button[type="submit"]');
+    btn.disabled = true;
+    const pick = $('pickChip').dataset.off ? null : picks[sheetPlan.date];
+    try {
+      const j = await fetch(COMMENT_API, {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ date: sheetPlan.date, content, verse_ref: pick?.ref || '', verse_text: pick?.text || '' }),
+      }).then((r) => r.json());
+      if (j.status !== 'success') throw new Error(j.message);
+      input.value = '';
+      await loadComments();
+      $('commentList').lastElementChild?.scrollIntoView({ block: 'nearest' });
+    } catch (err) {
+      alert(err.message || '댓글을 올리지 못했어요.');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  fetch(`${API_BASE_URL}api/auth/check_session.php`, { credentials: 'include' })
+    .then((r) => r.json()).then((j) => { me = j.isLoggedIn ? j.user : null; }).catch(() => {});
+  fetch(`${COMMENT_API}?counts=1`, { credentials: 'include' })
+    .then((r) => r.json())
+    .then((j) => {
+      commentCounts = j.data || {};
+      document.querySelectorAll('.ig-comment-link').forEach(renderCommentLink);
+    }).catch(() => {});
+}
+
 // ── 시작 ────────────────────────────────────────────────────
 
 function init() {
+  setupComments();
   renderStories();
   const feed = document.getElementById('feed');
   const io = new IntersectionObserver((entries) => {
@@ -231,7 +413,8 @@ function init() {
   // 오늘(또는 가장 가까운 다음 날) 글로 이동
   const today = todayStr();
   const target = PLAN.find((p) => p.date >= today) || PLAN[PLAN.length - 1];
-  document.getElementById(`post-${target.date}`).scrollIntoView({ block: 'start' });
+  // 첫 글이면 스크롤하지 않아야 위쪽 날짜 줄이 가려지지 않음
+  if (target !== PLAN[0]) document.getElementById(`post-${target.date}`).scrollIntoView({ block: 'start' });
   document.querySelector(`.ig-story[data-date="${target.date}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 

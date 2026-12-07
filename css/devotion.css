@@ -162,3 +162,84 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 @media (prefers-reduced-motion: reduce) {
   .ig-heart-pop.pop, .ig-like.on { animation: none; }
 }
+
+/* 구절 고르기 */
+.ig-verse p { cursor: pointer; border-radius: 8px; margin-inline: -0.4rem; padding: 0.15rem 0.4rem; transition: background 0.15s; }
+.ig-verse p:focus-visible { outline: 2px solid #0095f6; }
+.ig-verse p.picked { background: #fff3b0; color: #0f0f0f; box-shadow: inset 3px 0 0 #f7b500; }
+.ig-verse p.picked sup { color: #8a6d00; }
+.ig-pickbar, .ig-comment-link {
+  display: block; width: 100%; text-align: left;
+  padding: 0.35rem 0.75rem 0; font-size: 0.85rem;
+}
+.ig-pickbar { color: #b8860b; font-weight: 600; }
+.ig-pickbar[hidden] { display: none; }
+.ig-comment-link { color: var(--muted); }
+.ig-comment-btn { font-size: 1.4rem; line-height: 1; }
+
+/* 댓글 시트 */
+.ig-sheet-overlay {
+  position: fixed; inset: 0; z-index: 50;
+  align-items: flex-end; justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+}
+.ig-sheet {
+  display: flex; flex-direction: column;
+  width: 100%; max-width: 470px; height: 75vh;
+  background: var(--bg); color: var(--fg);
+  border-radius: 16px 16px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: sheet-up 0.25s ease-out;
+}
+@keyframes sheet-up { from { transform: translateY(100%); } }
+.ig-sheet::before {
+  content: ""; align-self: center;
+  width: 40px; height: 4px; margin: 8px 0 2px; border-radius: 2px;
+  background: var(--line);
+}
+.ig-sheet-head {
+  position: relative; text-align: center;
+  padding: 0.4rem 2.5rem 0.6rem; border-bottom: 1px solid var(--line);
+}
+.ig-sheet-head strong { display: block; font-size: 0.95rem; }
+.ig-sheet-head span { font-size: 0.75rem; color: var(--muted); }
+#sheetClose { position: absolute; right: 0.75rem; top: 0.3rem; font-size: 1.1rem; padding: 0.25rem; }
+.ig-comments { flex: 1; overflow-y: auto; list-style: none; padding: 0.75rem; overscroll-behavior: contain; }
+.ig-comment { display: flex; gap: 0.6rem; padding: 0.5rem 0; }
+.ig-comment-avatar {
+  flex: none; display: grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--ring); color: #fff; font-size: 0.7rem; font-weight: 700;
+}
+.ig-comment-body { flex: 1; min-width: 0; font-size: 0.88rem; line-height: 1.45; word-break: break-word; }
+.ig-comment-verse {
+  margin: 0.35rem 0 0; padding: 0.4rem 0.6rem;
+  border-left: 3px solid #f7b500; border-radius: 4px;
+  background: var(--card); font-size: 0.82rem;
+}
+.ig-comment-meta { display: flex; gap: 0.75rem; margin-top: 0.2rem; font-size: 0.75rem; color: var(--muted); }
+.ig-comment-del { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+.ig-comment-empty { padding: 2rem 0; text-align: center; color: var(--muted); font-size: 0.9rem; }
+.ig-comment-form { border-top: 1px solid var(--line); padding: 0.6rem 0.75rem; }
+.ig-comment-form[hidden], .ig-login-hint[hidden] { display: none; }
+.ig-pick-chip {
+  display: flex; align-items: flex-start; gap: 0.3rem;
+  margin-bottom: 0.5rem; padding: 0.45rem 0.6rem; border-radius: 10px;
+  background: #fff3b0; color: #0f0f0f; font-size: 0.8rem;
+}
+.ig-pick-chip[hidden] { display: none; }
+.ig-pick-chip span { flex: none; font-weight: 700; }
+.ig-pick-chip em { flex: 1; font-style: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ig-pick-chip button { flex: none; color: #0f0f0f; }
+.ig-input-row { display: flex; gap: 0.5rem; align-items: center; }
+.ig-input-row input {
+  flex: 1; min-width: 0;
+  padding: 0.6rem 0.9rem; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--bg); color: var(--fg); font-size: 16px; /* iOS 확대 방지 */
+}
+.ig-input-row button { color: #0095f6; font-weight: 700; padding: 0.4rem; }
+.ig-input-row button:disabled { opacity: 0.4; }
+.ig-login-hint { padding: 1rem; text-align: center; font-size: 0.88rem; border-top: 1px solid var(--line); }
+.ig-login-hint a { color: #0095f6; font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) { .ig-sheet { animation: none; } }
