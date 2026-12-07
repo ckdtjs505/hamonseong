@@ -14,11 +14,11 @@ const WEEKS = [
 // 토요일은 쉬어요. segs: [책 번호, 장, 시작 절, 끝 절] (장을 넘어가면 둘로 나눔, 99 = 장 끝까지)
 // main: 주일 설교 본문과 같은 날
 const PLAN = [
-  { date: '2026-12-07', week: 0, ref: '요한복음 13:31-14:14', segs: [[43, 13, 31, 99], [43, 14, 1, 14]], title: '내가 떠난다', desc: '"내가 떠난다"는 예고와 제자들의 불안' },
+  { date: '2026-12-07', week: 0, ref: '요한복음 13:31-14:14', segs: [[43, 13, 31, 99], [43, 14, 1, 14]], title: '내가 떠난다', desc: '"내가 떠난다"는 예고와 제자들의 불안', photo: 'images/album/together.jpg' },
   { date: '2026-12-08', week: 0, ref: '요한복음 14:15-31', segs: [[43, 14, 15, 31]], title: '보혜사를 약속하심', desc: '보혜사를 처음 약속하신 예수님' },
   { date: '2026-12-09', week: 0, ref: '요한복음 15:18-16:6', segs: [[43, 15, 18, 99], [43, 16, 1, 6]], title: '세상의 미움 앞에서', desc: '세상의 미움 앞에서 근심하는 제자들' },
-  { date: '2026-12-10', week: 0, ref: '요한복음 16:7-15', segs: [[43, 16, 7, 15]], title: '내가 떠나는 것이\n너희에게 유익하다', desc: '이번 주일 설교 본문이에요', main: true },
-  { date: '2026-12-11', week: 0, ref: '요한복음 16:16-33', segs: [[43, 16, 16, 33]], title: '근심이 기쁨으로', desc: '근심이 기쁨으로 바뀐다는 약속' },
+  { date: '2026-12-10', week: 0, ref: '요한복음 16:7-15', segs: [[43, 16, 7, 15]], title: '내가 떠나는 것이\n너희에게 유익하다', desc: '이번 주일 설교 본문이에요', main: true, photo: 'images/album/band.jpg' },
+  { date: '2026-12-11', week: 0, ref: '요한복음 16:16-33', segs: [[43, 16, 16, 33]], title: '근심이 기쁨으로', desc: '근심이 기쁨으로 바뀐다는 약속', photo: 'images/album/outdoor.jpg' },
   { date: '2026-12-14', week: 1, ref: '요한복음 19:16-30', segs: [[43, 19, 16, 30]], title: '십자가', desc: '십자가에 달리신 예수님' },
   { date: '2026-12-15', week: 1, ref: '요한복음 19:31-42', segs: [[43, 19, 31, 42]], title: '못 자국과 옆구리 상처', desc: '도마가 말한 "손의 못 자국"이 여기서 나와요' },
   { date: '2026-12-16', week: 1, ref: '요한복음 20:1-18', segs: [[43, 20, 1, 18]], title: '빈 무덤', desc: '빈 무덤과 막달라 마리아' },
@@ -172,6 +172,11 @@ function renderPost(p) {
   const cover = el('section', `ig-card ig-cover w${p.week}`);
   cover.append(el('span', 'ig-cover-ref', refText(p)), el('h2', 'ig-cover-title', p.title), el('span', 'ig-cover-hint', '옆으로 넘겨서 읽고, 마음에 남는 구절을 톡! →'));
   if (p.main) cover.prepend(el('span', 'ig-cover-badge', '⛪ 주일 설교 본문'));
+  if (p.photo) {
+    // 얼굴이 보이도록 글은 아래로, 아래쪽만 어둡게 덮어 글자 대비를 지킨다
+    cover.classList.add('ig-cover-photo');
+    cover.style.backgroundImage = `linear-gradient(to bottom, rgba(0,0,0,0.05) 30%, rgba(0,0,0,0.75)), url("${p.photo}")`;
+  }
   track.append(cover);
 
   const dots = el('div', 'ig-dots');

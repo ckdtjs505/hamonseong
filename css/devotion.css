@@ -116,6 +116,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .ig-cover.w1, .ig-wk.w1 { background: linear-gradient(160deg, #2468c4, #5b3fd1); }
 .ig-cover.w2, .ig-wk.w2 { background: linear-gradient(160deg, #c2410c, #b5175c); }
 .ig-cover.w3, .ig-wk.w3 { background: linear-gradient(160deg, #c9304f, #8e2de2); }
+.ig-cover.ig-cover-photo { background-size: cover; background-position: center; justify-content: flex-end; gap: 0.6rem; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
+.ig-cover-photo .ig-cover-ref { background: rgba(0, 0, 0, 0.35); }
 .ig-end { filter: saturate(0.85) brightness(0.92); }
 .ig-cover-ref {
   font-size: 0.85rem; font-weight: 600;
