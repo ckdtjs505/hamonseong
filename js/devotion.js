@@ -278,6 +278,50 @@ function renderPost(p) {
   return post;
 }
 
+// ── 사진 글 (밴드 앨범) ─────────────────────────────────────
+
+const ALBUM = [
+  { src: 'images/album/outdoor.jpg', alt: '야외 모임에서 함께 사진 찍는 청소년부 친구들' },
+  { src: 'images/album/together.jpg', alt: '실내 모임에서 웃고 있는 청소년부 친구들' },
+  { src: 'images/album/band.jpg', alt: '찬양팀 악기 연습' },
+];
+
+function renderPhotoPost() {
+  const post = el('article', 'ig-post');
+  const head = el('header', 'ig-post-head');
+  const who = el('div', 'ig-post-who');
+  who.append(el('strong', null, '청소년부 찬양팀'), el('span', null, '우리들의 가을'));
+  head.append(el('span', 'ig-avatar ig-wk w1', '함께'), who);
+
+  const frame = el('div', 'ig-frame');
+  const track = el('div', 'ig-track');
+  const counter = el('span', 'ig-counter');
+  frame.append(track, counter);
+  const dots = el('div', 'ig-dots');
+  ALBUM.forEach(({ src, alt }) => {
+    const card = el('section', 'ig-card ig-photo');
+    const img = el('img');
+    Object.assign(img, { src, alt, loading: 'lazy', decoding: 'async' });
+    card.append(img);
+    track.append(card);
+    dots.append(el('i'));
+  });
+  const sync = () => {
+    const i = Math.round(track.scrollLeft / track.clientWidth) || 0; // 화면에 붙기 전엔 폭이 0
+    counter.textContent = `${i + 1}/${ALBUM.length}`;
+    [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
+  };
+  track.addEventListener('scroll', sync, { passive: true });
+  sync();
+
+  const actions = el('div', 'ig-actions');
+  actions.append(dots);
+  const caption = el('p', 'ig-caption');
+  caption.append(el('strong', null, '함께라서 좋은 우리 '), document.createTextNode('같이 놀고, 같이 찬양하고, 같이 말씀 읽어요. 이번 달 말씀도 함께 걸어가요!'));
+  post.append(head, frame, actions, caption, el('span', 'ig-tags', '#청소년부 #찬양팀 #함온성'));
+  return post;
+}
+
 // ── 댓글 ────────────────────────────────────────────────────
 
 const COMMENT_API = `${API_BASE_URL}api/devotion/comments.php`;
@@ -498,6 +542,8 @@ function init() {
     io.observe(post);
   };
   upcoming.forEach(add);
+  // 사진 글은 오늘 글 바로 아래 (오늘 글은 늘 맨 위)
+  feed.insertBefore(renderPhotoPost(), feed.children[1] || null);
   if (past.length) {
     feed.append(el('h2', 'ig-divider', '지난 말씀'));
     past.forEach(add);

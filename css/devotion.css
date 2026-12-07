@@ -109,6 +109,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   background: var(--card);
   overflow-y: auto;
 }
+.ig-photo { padding: 0; overflow: hidden; }
+.ig-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ig-cover { color: #fff; text-align: center; align-items: center; gap: 1rem; }
 .ig-cover.w0, .ig-wk.w0 { background: linear-gradient(160deg, #2f7d1c, #1d6b45); }
 .ig-cover.w1, .ig-wk.w1 { background: linear-gradient(160deg, #2468c4, #5b3fd1); }
