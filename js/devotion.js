@@ -4,38 +4,32 @@
  * 본문은 기존 api/bible/get_word.php(장 단위)로 받아 절 범위만 잘라 씁니다.
  */
 
+// 주차별 주제 (각 주의 주일 설교 본문으로 이어짐)
 const WEEKS = [
-  { theme: '예수님 안에 거하라' },
-  { theme: '성령의 인도하심을 따르라' },
-  { theme: '믿는 자가 되라' },
-  { theme: '네가 나를 사랑하느냐' },
+  { theme: '성령의 인도하심', sermon: '12/13 주일 · 요한복음 16:7-14' },
+  { theme: '믿는 자가 되라', sermon: '12/20 주일 · 요한복음 20:24-29' },
+  { theme: '네가 나를 사랑하느냐', sermon: '12/27 주일 · 요한복음 21:15-19' },
 ];
 
-// [날짜, 주차(0~3), 책 번호, 장, [[시작절, 끝절], ...], 제목]
+// 토요일은 쉬어요. segs: [책 번호, 장, 시작 절, 끝 절] (장을 넘어가면 둘로 나눔, 99 = 장 끝까지)
+// main: 주일 설교 본문과 같은 날
 const PLAN = [
-  ['2026-12-07', 0, 43, 15, [[1, 8]], '포도나무와 가지'],
-  ['2026-12-08', 0, 43, 15, [[9, 17]], '종이 아니라 친구'],
-  ['2026-12-09', 0, 19, 1, [[1, 6]], '시냇가에 심은 나무'],
-  ['2026-12-10', 0, 48, 5, [[16, 26]], '성령의 열매'],
-  ['2026-12-11', 0, 62, 2, [[24, 29]], '처음 들은 것이 너희 안에 거하면'],
-  ['2026-12-12', 0, 62, 4, [[13, 21]], '사랑 안에 거하는 자'],
-  ['2026-12-14', 1, 43, 14, [[15, 26]], '또 다른 보혜사'],
-  ['2026-12-15', 1, 43, 16, [[7, 15]], '진리의 성령'],
-  ['2026-12-16', 1, 45, 8, [[1, 17]], '육신이 아니라 영을 따라'],
-  ['2026-12-17', 1, 46, 2, [[9, 16]], '깊은 것을 알게 하시는 성령'],
-  ['2026-12-18', 1, 44, 16, [[6, 10]], '막으시는 것도 인도하심'],
-  ['2026-12-19', 1, 44, 2, [[1, 21]], '성령이 오심'],
-  ['2026-12-21', 2, 43, 20, [[19, 31]], '의심하던 도마'],
-  ['2026-12-22', 2, 41, 9, [[14, 29]], '나의 믿음 없는 것을 도와주소서'],
-  ['2026-12-23', 2, 58, 11, [[1, 6]], '믿음이란'],
-  ['2026-12-24', 2, 42, 1, [[26, 38], [45, 45]], '말씀대로 이루어지리라'],
-  ['2026-12-25', 2, 43, 1, [[1, 14]], '말씀이 육신이 되어 🎄'],
-  ['2026-12-26', 2, 62, 5, [[1, 13]], '믿는 자에게 생명이 있다'],
-  ['2026-12-28', 3, 42, 22, [[31, 34], [54, 62]], '베드로의 부인'],
-  ['2026-12-29', 3, 43, 21, [[1, 14]], '다시 찾아오신 예수님'],
-  ['2026-12-30', 3, 43, 21, [[15, 19]], '내 양을 먹이라'],
-  ['2026-12-31', 3, 60, 5, [[1, 11]], '양 무리를 치라'],
-].map(([date, week, book, ch, ranges, title]) => ({ date, week, book, ch, ranges, title }));
+  { date: '2026-12-07', week: 0, ref: '요한복음 13:31-14:14', segs: [[43, 13, 31, 99], [43, 14, 1, 14]], title: '내가 떠난다', desc: '"내가 떠난다"는 예고와 제자들의 불안' },
+  { date: '2026-12-08', week: 0, ref: '요한복음 14:15-31', segs: [[43, 14, 15, 31]], title: '보혜사를 약속하심', desc: '보혜사를 처음 약속하신 예수님' },
+  { date: '2026-12-09', week: 0, ref: '요한복음 15:18-16:6', segs: [[43, 15, 18, 99], [43, 16, 1, 6]], title: '세상의 미움 앞에서', desc: '세상의 미움 앞에서 근심하는 제자들' },
+  { date: '2026-12-10', week: 0, ref: '요한복음 16:7-15', segs: [[43, 16, 7, 15]], title: '내가 떠나는 것이\n너희에게 유익하다', desc: '이번 주일 설교 본문이에요', main: true },
+  { date: '2026-12-11', week: 0, ref: '요한복음 16:16-33', segs: [[43, 16, 16, 33]], title: '근심이 기쁨으로', desc: '근심이 기쁨으로 바뀐다는 약속' },
+  { date: '2026-12-14', week: 1, ref: '요한복음 19:16-30', segs: [[43, 19, 16, 30]], title: '십자가', desc: '십자가에 달리신 예수님' },
+  { date: '2026-12-15', week: 1, ref: '요한복음 19:31-42', segs: [[43, 19, 31, 42]], title: '못 자국과 옆구리 상처', desc: '도마가 말한 "손의 못 자국"이 여기서 나와요' },
+  { date: '2026-12-16', week: 1, ref: '요한복음 20:1-18', segs: [[43, 20, 1, 18]], title: '빈 무덤', desc: '빈 무덤과 막달라 마리아' },
+  { date: '2026-12-17', week: 1, ref: '요한복음 20:19-23', segs: [[43, 20, 19, 23]], title: '그 자리에\n도마는 없었다', desc: '제자들에게 나타나신 예수님, 그런데 도마는 그 자리에 없었어요' },
+  { date: '2026-12-18', week: 1, ref: '요한복음 20:24-29', segs: [[43, 20, 24, 29]], title: '보지 않고 믿는 자', desc: '이번 주일 설교 본문이에요', main: true },
+  { date: '2026-12-21', week: 2, ref: '요한복음 13:31-38', segs: [[43, 13, 31, 38]], title: '목숨을 버리겠습니다', desc: '"주를 위해 목숨을 버리겠다"는 베드로의 장담' },
+  { date: '2026-12-22', week: 2, ref: '요한복음 18:12-27', segs: [[43, 18, 12, 27]], title: '숯불 곁의 세 번 부인', desc: '숯불 곁에서 예수님을 세 번 모른다고 한 베드로' },
+  { date: '2026-12-23', week: 2, ref: '요한복음 21:1-14', segs: [[43, 21, 1, 14]], title: '다시 숯불 앞에서', desc: '다시 고기 잡으러 간 제자들, 그리고 또 숯불' },
+  { date: '2026-12-24', week: 2, ref: '요한복음 10:1-18', segs: [[43, 10, 1, 18]], title: '선한 목자', desc: '"내 양을 먹이라"의 배경이 되는 말씀' },
+  { date: '2026-12-25', week: 2, ref: '요한복음 21:15-19', segs: [[43, 21, 15, 19]], title: '네가 나를\n사랑하느냐', desc: '세 번의 질문 · 이번 주일 설교 본문이에요', main: true },
+];
 
 // 같은 굵기의 선 아이콘 (좋아요는 채우기로 켜짐 표시)
 const ICONS = {
@@ -59,13 +53,15 @@ const iconBtn = (cls, name, label) => {
   return b;
 };
 
+console.assert(PLAN.every((p) => new Date(p.date + 'T00:00:00').getDay() % 6 !== 0), '토·일은 계획에 없어야 함');
+
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const VERSION = localStorage.getItem('bible_version') || 'woori';
 const READ_KEY = 'devotion_read';
 const LIKE_KEY = 'devotion_liked';
 const readSet = new Set(JSON.parse(localStorage.getItem(READ_KEY) || '[]'));
 const likeSet = new Set(JSON.parse(localStorage.getItem(LIKE_KEY) || '[]'));
-const PICK_KEY = 'devotion_pick';
+const PICK_KEY = 'devotion_pick_v2'; // 본문이 바뀌어 예전 선택은 버림
 const picks = JSON.parse(localStorage.getItem(PICK_KEY) || '{}'); // { 날짜: { ref, text } }
 const chapterCache = {};
 let me = null; // 로그인한 사용자 (check_session)
@@ -91,7 +87,8 @@ const dateLabel = (s) => {
   const d = new Date(s + 'T00:00:00');
   return { md: `${d.getMonth() + 1}/${d.getDate()}`, day: DAYS[d.getDay()], long: `${d.getMonth() + 1}월 ${d.getDate()}일 (${DAYS[d.getDay()]})` };
 };
-const refText = (p) => `${BIBLE_BOOKS[p.book]} ${p.ch}:${p.ranges.map(([a, b]) => (a === b ? a : `${a}-${b}`)).join(', ')}`;
+const refText = (p) => p.ref;
+const verseRef = (v) => `${BIBLE_BOOKS[v.book]} ${v.ch}:${v.verse}`;
 
 /** 절 목록을 카드 한 장에 들어갈 만큼 나눕니다 (글자 수 기준). */
 function chunkVerses(verses, maxChars = 170) {
@@ -108,15 +105,19 @@ function chunkVerses(verses, maxChars = 170) {
 console.assert(chunkVerses([{ content: 'a'.repeat(100) }, { content: 'b'.repeat(100) }, { content: 'c' }]).length === 2, 'chunkVerses');
 
 async function loadVerses(p) {
-  const key = `${p.book}_${p.ch}`;
-  chapterCache[key] ??= fetch(`${API_BASE_URL}api/bible/get_word.php?book=${p.book}&start=${p.ch}&end=${p.ch}&version=${VERSION}`)
-    .then((r) => r.json())
-    .then((j) => (j.status === 'success' ? j.data : Promise.reject(new Error(j.message))));
-  const all = await chapterCache[key];
-  return all
-    .filter((v) => p.ranges.some(([a, b]) => v.verse >= a && v.verse <= b))
-    .sort((a, b) => a.verse - b.verse)
-    .map((v) => ({ verse: v.verse, content: v.content || v.text || '' }));
+  const parts = await Promise.all(p.segs.map(async ([book, ch, from, to], segIndex) => {
+    const key = `${book}_${ch}`;
+    chapterCache[key] ??= fetch(`${API_BASE_URL}api/bible/get_word.php?book=${book}&start=${ch}&end=${ch}&version=${VERSION}`)
+      .then((r) => r.json())
+      .then((j) => (j.status === 'success' ? j.data : Promise.reject(new Error(j.message))));
+    const all = await chapterCache[key];
+    return all
+      .filter((v) => v.verse >= from && v.verse <= to)
+      .sort((a, b) => a.verse - b.verse)
+      // 여러 구간이면 구간 첫 절에 장 번호를 붙여 보여 줌 (예: 14:1)
+      .map((v, k) => ({ book, ch, verse: v.verse, content: v.content || v.text || '', label: p.segs.length > 1 && k === 0 ? `${ch}:${v.verse}` : v.verse }));
+  }));
+  return parts.flat();
 }
 
 // ── 스토리 줄 ────────────────────────────────────────────────
@@ -135,7 +136,7 @@ function renderStories() {
     avatar.append(el('b', null, md.split('/')[1]), el('small', null, day));
     ring.append(avatar);
     b.setAttribute('aria-label', `${dateLabel(p.date).long} ${refText(p)}`);
-    b.append(ring, el('span', 'ig-story-label', p.date === today ? '오늘' : `${BIBLE_BOOKS[p.book]} ${p.ch}`));
+    b.append(ring, el('span', 'ig-story-label', p.date === today ? '오늘' : `요 ${p.segs[0][1]}장`));
     b.addEventListener('click', () => document.getElementById(`post-${p.date}`).scrollIntoView({ behavior: 'smooth', block: 'start' }));
     wrap.append(b);
   });
@@ -170,6 +171,7 @@ function renderPost(p) {
   // 표지 카드
   const cover = el('section', `ig-card ig-cover w${p.week}`);
   cover.append(el('span', 'ig-cover-ref', refText(p)), el('h2', 'ig-cover-title', p.title), el('span', 'ig-cover-hint', '옆으로 넘겨서 읽고, 마음에 남는 구절을 톡! →'));
+  if (p.main) cover.prepend(el('span', 'ig-cover-badge', '⛪ 주일 설교 본문'));
   track.append(cover);
 
   const dots = el('div', 'ig-dots');
@@ -179,7 +181,7 @@ function renderPost(p) {
   actions.append(likeBtn);
   if (navigator.share) {
     const shareBtn = iconBtn('ig-share', 'share', '친구에게 공유');
-    shareBtn.addEventListener('click', () => navigator.share({ title: p.title, text: `오늘의 말씀 · ${refText(p)} ${p.title}`, url: location.href }).catch(() => {}));
+    shareBtn.addEventListener('click', () => navigator.share({ title: p.title.replace('\n', ' '), text: `오늘의 말씀 · ${refText(p)} ${p.title.replace('\n', ' ')}`, url: location.href }).catch(() => {}));
     actions.append(shareBtn);
   }
   const commentBtn = iconBtn('ig-comment-btn', 'comment', '댓글');
@@ -188,8 +190,8 @@ function renderPost(p) {
   actions.append(dots);
 
   const caption = el('p', 'ig-caption');
-  caption.append(el('strong', null, p.title + ' '), document.createTextNode(`${refText(p)} 말씀을 천천히 읽고, 마음에 남는 한 구절을 톡 눌러 골라 보세요.`));
-  const tag = el('span', 'ig-tags', `#${BIBLE_BOOKS[p.book]} #${w.theme.replace(/\s/g, '')} #함온성`);
+  caption.append(el('strong', null, p.title + ' '), document.createTextNode(`${p.desc}. 천천히 읽고, 마음에 남는 한 구절을 톡 눌러 골라 보세요.`));
+  const tag = el('span', 'ig-tags', `#${p.ref.split(' ')[0]} #${w.theme.replace(/\s/g, '')} #함온성`);
 
   // 고른 구절 표시 줄 → 누르면 그 구절을 붙여 댓글 쓰기
   const pickBar = el('button', 'ig-pickbar');
@@ -206,10 +208,12 @@ function renderPost(p) {
   commentLink.addEventListener('click', () => openComments(p));
   renderCommentLink(commentLink);
 
-  post.append(head, frame, actions, caption, tag, pickBar, commentLink);
+  const sermon = el('span', 'ig-sermon', `이번 주 말씀은 ${w.sermon} 설교로 이어져요`);
+
+  post.append(head, frame, actions, caption, tag, sermon, pickBar, commentLink);
 
   const togglePick = (line, v) => {
-    const ref = `${BIBLE_BOOKS[p.book]} ${p.ch}:${v.verse}`;
+    const ref = verseRef(v);
     const same = picks[p.date]?.ref === ref;
     track.querySelectorAll('.picked').forEach((n) => n.classList.remove('picked'));
     if (same) delete picks[p.date];
@@ -251,10 +255,10 @@ function renderPost(p) {
         const card = el('section', 'ig-card ig-verse');
         group.forEach((v) => {
           const line = el('p');
-          line.append(el('sup', null, v.verse), document.createTextNode(' ' + v.content));
+          line.append(el('sup', null, v.label), document.createTextNode(' ' + v.content));
           line.tabIndex = 0;
           line.setAttribute('role', 'button');
-          if (picks[p.date]?.ref === `${BIBLE_BOOKS[p.book]} ${p.ch}:${v.verse}`) line.classList.add('picked');
+          if (picks[p.date]?.ref === verseRef(v)) line.classList.add('picked');
           line.addEventListener('click', () => togglePick(line, v));
           line.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePick(line, v); } });
           card.append(line);
