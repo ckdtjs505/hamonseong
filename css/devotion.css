@@ -53,12 +53,17 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .ig-story.is-read .ig-story-ring { background: var(--line); }
 .ig-story-avatar {
-  display: grid; place-items: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   width: 100%; height: 100%; border-radius: 50%;
-  background: var(--card); border: 3px solid var(--bg);
-  font-size: 1.6rem;
+  border: 3px solid var(--bg);
+  color: #fff; line-height: 1;
 }
-.ig-story-label { font-size: 0.72rem; color: var(--fg); }
+.ig-story-avatar b { font-size: 1.35rem; }
+.ig-story-avatar small { font-size: 0.68rem; opacity: 0.95; }
+.ig-story-label {
+  max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 0.72rem; color: var(--fg);
+}
 .ig-story.is-today .ig-story-label { font-weight: 700; }
 
 /* 피드 글 */
@@ -67,12 +72,19 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .ig-avatar {
   display: grid; place-items: center;
   width: 34px; height: 34px; border-radius: 50%;
-  background: var(--card); border: 1px solid var(--line);
-  font-size: 1rem;
+  color: #fff; font-size: 0.72rem; font-weight: 700;
 }
 .ig-post-who { display: flex; flex-direction: column; line-height: 1.25; }
 .ig-post-who strong { font-size: 0.85rem; }
 .ig-post-who span { font-size: 0.75rem; color: var(--muted); }
+
+/* 지난 말씀 구분선 */
+.ig-divider {
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 1.5rem 1rem 1rem;
+  font-size: 0.85rem; font-weight: 600; color: var(--muted);
+}
+.ig-divider::before, .ig-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
 /* 카드 캐러셀 */
 .ig-frame { position: relative; user-select: none; }
@@ -92,10 +104,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   overflow-y: auto;
 }
 .ig-cover { color: #fff; text-align: center; align-items: center; gap: 1rem; }
-.ig-cover.w0 { background: linear-gradient(160deg, #2f7d1c, #1d6b45); }
-.ig-cover.w1 { background: linear-gradient(160deg, #2468c4, #5b3fd1); }
-.ig-cover.w2 { background: linear-gradient(160deg, #c2410c, #b5175c); }
-.ig-cover.w3 { background: linear-gradient(160deg, #c9304f, #8e2de2); }
+.ig-cover.w0, .ig-wk.w0 { background: linear-gradient(160deg, #2f7d1c, #1d6b45); }
+.ig-cover.w1, .ig-wk.w1 { background: linear-gradient(160deg, #2468c4, #5b3fd1); }
+.ig-cover.w2, .ig-wk.w2 { background: linear-gradient(160deg, #c2410c, #b5175c); }
+.ig-cover.w3, .ig-wk.w3 { background: linear-gradient(160deg, #c9304f, #8e2de2); }
 .ig-end { filter: saturate(0.85) brightness(0.92); }
 .ig-cover-ref {
   font-size: 0.85rem; font-weight: 600;

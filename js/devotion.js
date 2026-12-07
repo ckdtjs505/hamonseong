@@ -5,10 +5,10 @@
  */
 
 const WEEKS = [
-  { icon: '🌿', theme: '예수님 안에 거하라' },
-  { icon: '🕊️', theme: '성령의 인도하심을 따르라' },
-  { icon: '✨', theme: '믿는 자가 되라' },
-  { icon: '❤️', theme: '네가 나를 사랑하느냐' },
+  { theme: '예수님 안에 거하라' },
+  { theme: '성령의 인도하심을 따르라' },
+  { theme: '믿는 자가 되라' },
+  { theme: '네가 나를 사랑하느냐' },
 ];
 
 // [날짜, 주차(0~3), 책 번호, 장, [[시작절, 끝절], ...], 제목]
@@ -109,8 +109,11 @@ function renderStories() {
     b.classList.toggle('is-read', readSet.has(p.date));
     b.classList.toggle('is-today', p.date === today);
     const ring = el('span', 'ig-story-ring');
-    ring.append(el('span', 'ig-story-avatar', WEEKS[p.week].icon));
-    b.append(ring, el('span', 'ig-story-label', p.date === today ? '오늘' : `${md} ${day}`));
+    const avatar = el('span', `ig-story-avatar ig-wk w${p.week}`);
+    avatar.append(el('b', null, md.split('/')[1]), el('small', null, day));
+    ring.append(avatar);
+    b.setAttribute('aria-label', `${dateLabel(p.date).long} ${refText(p)}`);
+    b.append(ring, el('span', 'ig-story-label', p.date === today ? '오늘' : `${BIBLE_BOOKS[p.book]} ${p.ch}`));
     b.addEventListener('click', () => document.getElementById(`post-${p.date}`).scrollIntoView({ behavior: 'smooth', block: 'start' }));
     wrap.append(b);
   });
@@ -133,7 +136,7 @@ function renderPost(p) {
   const head = el('header', 'ig-post-head');
   const who = el('div', 'ig-post-who');
   who.append(el('strong', null, `${p.week + 1}주차 · ${w.theme}`), el('span', null, dateLabel(p.date).long));
-  head.append(el('span', 'ig-avatar', w.icon), who);
+  head.append(el('span', `ig-avatar ig-wk w${p.week}`, `${p.week + 1}주`), who);
 
   const frame = el('div', 'ig-frame');
   const track = el('div', 'ig-track');
@@ -404,17 +407,23 @@ function init() {
     });
   }, { rootMargin: '800px 0px' });
 
-  PLAN.forEach((p) => {
+  // 피드 순서: 오늘(또는 다음 묵상일) → 앞으로 읽을 날(미리 읽기) → 지난 말씀(최근 순)
+  // 오늘 글이 늘 맨 위라 스크롤 없이도 위쪽 날짜 줄이 보임
+  const today = todayStr();
+  const upcoming = PLAN.filter((p) => p.date >= today);
+  const past = PLAN.filter((p) => p.date < today).reverse();
+  const add = (p) => {
     const post = renderPost(p);
     feed.append(post);
     io.observe(post);
-  });
+  };
+  upcoming.forEach(add);
+  if (past.length) {
+    feed.append(el('h2', 'ig-divider', '지난 말씀'));
+    past.forEach(add);
+  }
 
-  // 오늘(또는 가장 가까운 다음 날) 글로 이동
-  const today = todayStr();
-  const target = PLAN.find((p) => p.date >= today) || PLAN[PLAN.length - 1];
-  // 첫 글이면 스크롤하지 않아야 위쪽 날짜 줄이 가려지지 않음
-  if (target !== PLAN[0]) document.getElementById(`post-${target.date}`).scrollIntoView({ block: 'start' });
+  const target = upcoming[0] || past[0];
   document.querySelector(`.ig-story[data-date="${target.date}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest' });
 }
 
