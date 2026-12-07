@@ -5,6 +5,7 @@
   --line: #dbdbdb;
   --card: #fafafa;
   --like: #ff3040;
+  --accent: #0074cc;
   --ring: linear-gradient(45deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5);
 }
 [data-theme="dark"] {
@@ -13,6 +14,7 @@
   --muted: #a8a8a8;
   --line: #262626;
   --card: #121212;
+  --accent: #4aa8ff;
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -38,7 +40,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .ig-logo { font-family: "Gaegu", cursive; font-size: 1.9rem; font-weight: 700; flex: 1; }
 .ig-login-btn {
   padding: 0.35rem 0.85rem; border-radius: 8px;
-  background: #0095f6; color: #fff; font-size: 0.82rem; font-weight: 600;
+  background: var(--accent); color: #fff; font-size: 0.82rem; font-weight: 600;
 }
 .ig-login-btn.is-me { background: none; color: var(--fg); padding-right: 0; cursor: default; }
 
@@ -174,7 +176,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   display: flex; gap: 4px;
 }
 .ig-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
-.ig-dots i.on { background: #0095f6; }
+.ig-dots i.on { background: var(--accent); }
 
 .ig-caption { padding: 0 0.75rem; font-size: 0.9rem; line-height: 1.5; }
 .ig-tags { display: block; padding: 0.25rem 0.75rem 0; font-size: 0.85rem; color: #00376b; }
@@ -187,7 +189,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* 구절 고르기 */
 .ig-verse p { cursor: pointer; border-radius: 8px; margin-inline: -0.4rem; padding: 0.15rem 0.4rem; transition: background 0.15s; }
-.ig-verse p:focus-visible { outline: 2px solid #0095f6; }
+.ig-verse p:focus-visible { outline: 2px solid var(--accent); }
 .ig-verse p.picked { background: #fff3b0; color: #0f0f0f; box-shadow: inset 3px 0 0 #f7b500; }
 .ig-verse p.picked sup { color: #8a6d00; }
 .ig-pickbar, .ig-comment-link {
@@ -258,10 +260,10 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   padding: 0.6rem 0.9rem; border: 1px solid var(--line); border-radius: 999px;
   background: var(--bg); color: var(--fg); font-size: 16px; /* iOS 확대 방지 */
 }
-.ig-input-row button { color: #0095f6; font-weight: 700; padding: 0.4rem; }
+.ig-input-row button { color: var(--accent); font-weight: 700; padding: 0.4rem; }
 .ig-input-row button:disabled { opacity: 0.4; }
 .ig-login-hint { padding: 1rem; text-align: center; font-size: 0.88rem; border-top: 1px solid var(--line); }
-.ig-login-hint a { color: #0095f6; font-weight: 600; }
+.ig-login-hint a { color: var(--accent); font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) { .ig-sheet { animation: none; } }
 
@@ -274,9 +276,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .ig-login-form button {
   padding: 0.75rem; border-radius: 10px;
-  background: #0095f6; color: #fff; font-weight: 700;
+  background: var(--accent); color: #fff; font-weight: 700;
 }
 .ig-login-form button:disabled { opacity: 0.5; }
 .ig-login-form a { text-align: center; font-size: 0.85rem; color: var(--muted); }
 .ig-login-error { min-height: 1.1em; font-size: 0.82rem; color: #d93025; }
-.ig-login-hint button { color: #0095f6; font-weight: 600; }
+.ig-login-hint button { color: var(--accent); font-weight: 600; }
+
+[data-theme="dark"] .ig-login-btn:not(.is-me), [data-theme="dark"] .ig-login-form button { color: #000; }
